@@ -25,6 +25,7 @@ jobs:
       pull-requests: write # comment the link, drop the label
     env:
       GH_TOKEN: ${{ github.token }}
+      CI: true
 
     steps:
       # The PR head, not the merge commit. fetch-depth: 0 because changed-since
@@ -44,18 +45,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Same as ci.yml: warm /todos so Nuxt's on-demand compile doesn't race
-      # the first visit.
-      - name: Start Nuxt dev server
-        run: |
-          nohup npm run dev > nuxt.log 2>&1 &
-          npx wait-on http://localhost:3000 http://localhost:3000/todos
-        env:
-          CI: true
-
       - name: Record the tests this branch added
         id: rec
-        uses: BRIKEV/twd-cli/.github/actions/record@7c8787dbdb389a1e0057717db5ca2fd17851736c # v1.15.0
+        uses: BRIKEV/twd-cli/.github/actions/record@a4adb2eda3c7c6a0fac10845e52c4dc391f35d29 # v1.17.0
         with:
           changed-since: ${{ github.event.pull_request.base.sha }}
           artifact-name: twd-recording-pr-${{ github.event.pull_request.number }}

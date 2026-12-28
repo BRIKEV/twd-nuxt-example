@@ -23,8 +23,8 @@
     "@types/better-sqlite3": "^7.6.13",
     "chokidar": "^5.0.0",
     "tailwindcss": "^4.3.0",
-    "twd-cli": "1.15.0",
-    "twd-js": "^1.17.0",
+    "twd-cli": "1.17.0",
+    "twd-js": "^1.18.0",
     "twd-lint": "^1.0.1",
     "twd-relay": "^1.4.0"
   }

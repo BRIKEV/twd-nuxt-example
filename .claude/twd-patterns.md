@@ -14,7 +14,7 @@
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run dev`).
+twd-cli drives its own headless browser and starts the dev server from `webServer` in `twd.config.json` (`npm run dev`) when `http://localhost:3000` is not already answering.
 
 ```bash
 # Run all tests
@@ -33,7 +33,7 @@ npx twd-cli run --record --test "should render the list"
 
 Every run writes `.twd/report/`: `run.json` (the result), `summary.md` and `index.html`. The folder is replaced on each run.
 
-Nuxt dev compiles routes on first request, so warm a route (e.g. open `/todos`) before the first run, as CI does.
+Nuxt dev compiles routes on first request, so the first visit to a route such as `/todos` can be slower on a cold server.
 
 ## Standard Imports
 
