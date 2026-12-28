@@ -2,7 +2,6 @@ import chokidar from 'chokidar';
 import tailwindcss from '@tailwindcss/vite';
 import type { Plugin } from 'vite';
 import { twd } from 'twd-js/vite-plugin';
-import { twdRemote } from 'twd-relay/vite';
 
 // Full-reload the browser when a TWD test file changes.
 //
@@ -57,10 +56,11 @@ export default defineNuxtConfig({
     plugins: [
       // Tailwind v4 integrates via its Vite plugin — no tailwind.config.js needed.
       tailwindcss(),
-      twd({ testFilePattern: '/**/*.twd.test.ts' }),
+      // Nuxt serves Vite under `/_nuxt/`. A worker registered there cannot
+      // control the pages, so it is served from the site root instead.
+      twd({ testFilePattern: '/**/*.twd.test.ts', serviceWorkerUrl: '/mock-sw.js' }),
       // Reloads the browser on test-file edits (see twdTestHmr above).
       twdTestHmr(),
-      twdRemote({ autoConnect: false }) as Plugin,
     ],
   },
 });

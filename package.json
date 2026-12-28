@@ -8,7 +8,6 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "relay": "twd-relay serve",
     "test:ci": "npx twd-cli run",
     "lint:twd": "twd-lint"
   },
@@ -24,8 +23,7 @@
     "chokidar": "^5.0.0",
     "tailwindcss": "^4.3.0",
     "twd-cli": "1.17.0",
-    "twd-js": "^1.18.0",
-    "twd-lint": "^1.0.1",
-    "twd-relay": "^1.4.0"
+    "twd-js": "^1.19.0",
+    "twd-lint": "^1.0.1"
   }
 }

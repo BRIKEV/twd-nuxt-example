@@ -10,7 +10,7 @@ It ships a real **Todo list** backed by **SQLite**, styled with **Tailwind CSS v
 | Framework | Nuxt 4 (Vue 3, Nitro server) |
 | Styling | Tailwind CSS v4 (via `@tailwindcss/vite`) |
 | Database | SQLite via [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3) |
-| Testing | TWD (`twd-js` + `twd-relay`) |
+| Testing | TWD (`twd-js`) |
 
 ## Routes
 
@@ -70,10 +70,11 @@ Start the dev server on `http://localhost:3000` (the TWD sidebar appears in-brow
 npm run dev
 ```
 
-In a second terminal, start the TWD relay (lets external tools / AI agents drive test runs):
+Run the TWD tests headless (the whole suite, or one test by name):
 
 ```bash
-npm run relay
+npx twd-cli run
+npx twd-cli run --test "name"
 ```
 
 ## Production

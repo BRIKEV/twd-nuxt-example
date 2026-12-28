@@ -8,7 +8,7 @@
 - **App URL**: http://localhost:3000
 - **Dev command**: npm run dev
 - **Default branch**: main
-- **Entry point**: none — `twd()` (and `twdRemote()`) are registered under `vite.plugins` in `nuxt.config.ts`
+- **Entry point**: none — `twd()` is registered under `vite.plugins` in `nuxt.config.ts`
 - **Public folder**: public/
 - **Closing run**: full suite
 
