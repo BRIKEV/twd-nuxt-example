@@ -1,6 +1,24 @@
 {
   "url": "http://localhost:3000",
-  "webServer": { "command": "npm run dev" },
-  "coverage": false,
-  "retryCount": 2
+  "webServer": {
+    "command": "npm run dev:ci"
+  },
+  "coverage": true,
+  "retryCount": 2,
+  "contracts": [
+    {
+      "source": "./contracts/todos-3.0.json",
+      "baseUrl": "/api",
+      "mode": "error",
+      "strict": true
+    }
+  ],
+  "record": {
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "pace": 700,
+    "postRoll": 1500
+  }
 }
