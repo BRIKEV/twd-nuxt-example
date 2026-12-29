@@ -1,16 +1,16 @@
 <!-- app/pages/index.vue -->
 <!-- This is the home route ("/"). Created automatically by file-based routing. -->
 <template>
-  <main class="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-4 text-center">
-    <h1 class="text-4xl font-bold tracking-tight text-slate-900">TWD Nuxt Example</h1>
-    <p class="text-slate-600">
-      A small Nuxt app for exploring in-browser testing with TWD.
+  <main class="mx-auto flex max-w-3xl flex-col items-center px-4 py-24 text-center">
+    <h1 class="text-4xl font-bold tracking-tight text-balance text-white sm:text-6xl">
+      Test your Nuxt app <span class="text-brand">while you build it</span>
+    </h1>
+    <p class="mt-6 max-w-xl text-lg text-pretty text-slate-400">
+      A small todo app with server routes and SQLite, and tests that run in the browser next to it.
     </p>
-    <NuxtLink
-      to="/todos"
-      class="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white transition hover:bg-slate-700"
-    >
-      Todo list (SQLite)
-    </NuxtLink>
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <NuxtLink to="/todos" class="btn btn-primary">Open the todo list</NuxtLink>
+      <a href="https://twd.dev/" class="btn btn-ghost">Read the TWD docs</a>
+    </div>
   </main>
 </template>

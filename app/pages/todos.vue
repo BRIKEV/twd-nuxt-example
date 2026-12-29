@@ -2,7 +2,7 @@
 <!-- Todo list backed by SQLite. Reads with useFetch, mutates with $fetch. -->
 <script setup lang="ts">
 // useFetch infers Todo[] from the /api/todos route handler — no manual typing.
-const { data: todos, refresh, pending } = await useFetch('/api/todos')
+const { data: todos, error: loadError, refresh, pending } = await useFetch('/api/todos')
 
 const newTitle = ref('')
 const saving = ref(false)
@@ -41,60 +41,50 @@ function deleteTodo(id: number) {
 </script>
 
 <template>
-  <main class="min-h-screen bg-slate-50 py-12">
-    <div class="mx-auto max-w-xl px-4">
-      <NuxtLink to="/" class="text-sm text-slate-500 hover:text-slate-800">← Back home</NuxtLink>
+  <main class="mx-auto max-w-3xl px-4 py-12">
+    <h1 class="text-3xl font-bold tracking-tight text-white">Todos</h1>
+    <p class="mt-2 text-slate-400">Saved in SQLite, so they are still here after a reload.</p>
 
-      <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Todos</h1>
-      <p class="mt-1 text-sm text-slate-500">Backed by SQLite — changes persist across reloads.</p>
-
-      <!-- Add form -->
-      <form
-        data-testid="todo-form"
-        class="mt-6 flex gap-2"
-        @submit.prevent="addTodo"
+    <!-- Add form -->
+    <form class="mt-8 flex gap-2" @submit.prevent="addTodo">
+      <input
+        v-model="newTitle"
+        aria-label="New todo"
+        placeholder="What needs doing?"
+        class="field"
       >
-        <input
-          v-model="newTitle"
-          data-testid="todo-input"
-          placeholder="What needs doing?"
-          class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-        >
-        <button
-          type="submit"
-          data-testid="todo-add"
-          :disabled="saving"
-          class="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white transition hover:bg-slate-700 disabled:opacity-50"
-        >
-          {{ saving ? 'Adding…' : 'Add' }}
-        </button>
-      </form>
+      <button type="submit" :disabled="saving" class="btn btn-primary">
+        {{ saving ? 'Adding…' : 'Add' }}
+      </button>
+    </form>
 
-      <p v-if="error" data-testid="todo-error" class="mt-3 text-sm text-red-600">{{ error }}</p>
-      <p v-if="pending" class="mt-3 text-sm text-slate-400">Loading…</p>
+    <p v-if="error" role="alert" class="alert mt-4">{{ error }}</p>
 
-      <!-- List -->
-      <ul data-testid="todo-list" class="mt-6 space-y-2">
-        <li
-          v-for="todo in todos"
-          :key="todo.id"
-          :data-testid="`todo-item-${todo.id}`"
-          class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm"
-        >
-          <span class="flex-1 text-slate-900">{{ todo.title }}</span>
-          <button
-            :data-testid="`todo-delete-${todo.id}`"
-            class="text-sm text-red-500 hover:text-red-700"
-            @click="deleteTodo(todo.id)"
-          >
-            Delete
-          </button>
-        </li>
-      </ul>
-
-      <p v-if="todos && todos.length === 0" class="mt-6 text-center text-slate-400">
-        Nothing here yet — add your first todo above.
-      </p>
+    <div v-if="loadError" role="alert" class="alert mt-6 flex items-center justify-between gap-4">
+      Could not load the todos.
+      <button class="btn btn-ghost" :disabled="pending" @click="refresh()">Try again</button>
     </div>
+
+    <p v-else-if="todos?.length === 0" class="mt-6 rounded-lg border border-dashed border-slate-700 py-12 text-center text-slate-400">
+      Nothing here yet. Add your first todo above.
+    </p>
+
+    <!-- List -->
+    <ul v-else aria-label="Todos" class="mt-6 divide-y divide-line overflow-hidden rounded-lg border border-line bg-panel">
+      <li v-for="todo in todos" :key="todo.id" class="flex items-center gap-3 px-4 py-3">
+        <span class="min-w-0 flex-1 break-words" :class="todo.done ? 'text-slate-400 line-through' : 'text-white'">
+          {{ todo.title }}
+        </span>
+        <span
+          class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+          :class="todo.done ? 'bg-brand/15 text-brand' : 'bg-slate-700/60 text-slate-200'"
+        >
+          {{ todo.done ? 'Done' : 'Active' }}
+        </span>
+        <button :aria-label="`Delete ${todo.title}`" class="cursor-pointer rounded px-2 py-1 text-sm text-slate-400 hover:text-red-300" @click="deleteTodo(todo.id)">
+          Delete
+        </button>
+      </li>
+    </ul>
   </main>
 </template>

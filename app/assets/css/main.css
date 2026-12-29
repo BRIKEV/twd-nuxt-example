@@ -1,2 +1,55 @@
 /* Tailwind v4: a single import replaces the old @tailwind base/components/utilities. */
 @import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+
+/* Colors and type inspired by nuxt.com: near-black navy, bright green, Public Sans. */
+@theme {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-night: #020420;
+  --color-panel: #0b1229;
+  --color-line: #1e293b;
+  --color-brand: #00dc82;
+  --color-brand-soft: #75edae;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-night font-sans text-slate-300 antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-night hover:bg-brand-soft;
+  }
+
+  .btn-ghost {
+    @apply border border-line text-slate-200 hover:border-slate-500 hover:bg-slate-800/60;
+  }
+
+  .field {
+    @apply w-full rounded-md border border-slate-600 bg-night px-3 py-2 text-white placeholder:text-slate-400;
+  }
+
+  .alert {
+    @apply rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200;
+  }
+}
+
+/* The green light behind the top of every page. */
+.glow {
+  background: radial-gradient(60rem 24rem at 50% -8rem, rgb(0 220 130 / 0.22), transparent 70%);
+}

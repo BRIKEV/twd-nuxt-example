@@ -5,11 +5,15 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
+    "dev:ci": "CI=true nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test:ci": "npx twd-cli run",
-    "lint:twd": "twd-lint"
+    "test:ci": "CI=true npx twd-cli run",
+    "lint:twd": "twd-lint",
+    "collect:coverage:text": "npx nyc report --reporter=text --extension=.ts --extension=.vue --temp-dir .nyc_output",
+    "collect:coverage:html": "npx nyc report --reporter=html --extension=.ts --extension=.vue --temp-dir .nyc_output",
+    "collect:coverage:lcov": "npx nyc report --reporter=lcov --extension=.ts --extension=.vue --temp-dir .nyc_output"
   },
   "dependencies": {
     "better-sqlite3": "^12.10.0",
@@ -18,12 +22,15 @@
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
+    "@fontsource-variable/public-sans": "^6.0.1",
     "@tailwindcss/vite": "^4.3.0",
     "@types/better-sqlite3": "^7.6.13",
     "chokidar": "^5.0.0",
+    "nyc": "^18.0.0",
     "tailwindcss": "^4.3.0",
     "twd-cli": "1.17.0",
-    "twd-js": "^1.19.0",
-    "twd-lint": "^1.0.1"
+    "twd-js": "1.19.0",
+    "twd-lint": "1.0.1",
+    "vite-plugin-istanbul": "^9.0.1"
   }
 }
