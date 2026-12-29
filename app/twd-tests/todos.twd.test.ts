@@ -1,77 +1,122 @@
 import { twd, userEvent, screenDom, expect } from "twd-js";
-import { describe, it, beforeEach } from "twd-js/runner";
+import { describe, it, beforeEach, afterEach } from "twd-js/runner";
+import todos from "./mocks/todos.json";
+import { resetClient } from "./reset";
 
-// These tests run against the REAL SQLite backend — no route mocking.
-// Before each test we reset the database to its seeded state via the
-// dev-only endpoint, so every test starts from a known, deterministic baseline.
-//
-// Seeded rows after a reset (newest first, list is ordered by id DESC):
-//   id 3 "Test it with TWD"        (done: false)
-//   id 2 "Build a real todo list"  (done: false)
-//   id 1 "Learn Nuxt server routes" (done: true)
-//
-// Note on assertions: findAllByRole resolves as soon as >=1 item matches, so
-// asserting an exact count right after it can race with rendering. We wrap
-// exact-count checks in twd.waitFor(...) so the assertion retries until the
-// list has settled.
-describe("Todos Page (real SQLite backend)", () => {
-  beforeEach(async () => {
-    await fetch("/api/__test/reset", { method: "POST" });
+// Every request is mocked here, and the mocks are checked against
+// contracts/todos-3.0.json. todosBackend.twd.test.ts uses the real server.
+describe("Todos page (mocked API)", () => {
+  const mockList = (response: typeof todos) =>
+    twd.mockRequest("getTodos", { method: "GET", url: "/api/todos", response, status: 200 });
+
+  const serverError = (url: string) => ({
+    error: true,
+    url,
+    statusCode: 500,
+    statusMessage: "Server Error",
+    message: "The database is locked",
   });
 
-  const expectItemCount = (count: number) =>
-    twd.waitFor(() => {
-      const items = screenDom.getAllByRole("listitem");
-      expect(items).to.have.length(count);
-      return items;
-    });
+  beforeEach(resetClient);
 
-  describe("listing", () => {
-    it("shows the seeded todos", async () => {
-      await twd.visit("/todos");
-
-      await expectItemCount(3);
-      twd.should(await screenDom.findByText("Learn Nuxt server routes"), "be.visible");
-      twd.should(await screenDom.findByText("Build a real todo list"), "be.visible");
-      twd.should(await screenDom.findByText("Test it with TWD"), "be.visible");
-    });
+  afterEach(() => {
+    twd.clearRequestMockRules();
   });
 
-  describe("create flow", () => {
-    it("adds a todo and shows it in the list", async () => {
-      await twd.visit("/todos");
-      await expectItemCount(3); // wait for the initial load
+  it("should list the todos with their status", async () => {
+    await mockList(todos);
+    await twd.visit("/todos");
 
-      await userEvent.type(screenDom.getByTestId("todo-input"), "Buy milk");
-      await userEvent.click(screenDom.getByTestId("todo-add"));
-
-      // The new todo is persisted, the list refreshes, and the input clears.
-      twd.should(await screenDom.findByText("Buy milk"), "be.visible");
-      twd.should(screenDom.getByTestId("todo-input"), "have.value", "");
-      await expectItemCount(4);
-    });
-
-    it("does not add anything when the input is blank", async () => {
-      await twd.visit("/todos");
-      await expectItemCount(3);
-
-      await userEvent.click(screenDom.getByTestId("todo-add"));
-
-      // addTodo() bails on a blank title, so the list stays at 3.
-      await expectItemCount(3);
-    });
+    const items = await screenDom.findAllByRole("listitem");
+    expect(items).to.have.length(3);
+    twd.should(items[0]!, "contain.text", "Write the release notes");
+    twd.should(items[0]!, "contain.text", "Active");
+    twd.should(items[2]!, "contain.text", "Send the invoice");
+    twd.should(items[2]!, "contain.text", "Done");
   });
 
-  describe("delete flow", () => {
-    it("deletes a todo and the list updates", async () => {
-      await twd.visit("/todos");
-      await screenDom.findByText("Build a real todo list");
+  it("should say when there are no todos", async () => {
+    await mockList([]);
+    await twd.visit("/todos");
 
-      // Seed id 2 is "Build a real todo list".
-      await userEvent.click(screenDom.getByTestId("todo-delete-2"));
+    twd.should(await screenDom.findByText("Nothing here yet. Add your first todo above."), "be.visible");
+    expect(screenDom.queryByRole("list")).to.equal(null);
+  });
 
-      await expectItemCount(2);
-      expect(screenDom.queryByText("Build a real todo list")).to.equal(null);
+  it("should create a todo", async () => {
+    const created = { id: 4, title: "Buy milk", done: false, createdAt: "2026-03-13 10:00:00" };
+    await mockList(todos);
+    await twd.mockRequest("createTodo", {
+      method: "POST",
+      url: "/api/todos",
+      response: created,
+      status: 201,
     });
+    await twd.visit("/todos");
+
+    const input = await screenDom.findByRole("textbox", { name: "New todo" });
+    await userEvent.type(input, "  Buy milk ");
+    // The page loads the list again after a create, so this is what it gets.
+    await mockList([created, ...todos]);
+    await userEvent.click(await screenDom.findByRole("button", { name: "Add" }));
+
+    const { request } = await twd.waitForRequest("createTodo");
+    expect(request).to.deep.equal({ title: "Buy milk" });
+    twd.should(await screenDom.findByText("Buy milk"), "be.visible");
+    twd.should(input, "have.value", "");
+  });
+
+  it("should keep the text and show the reason when a create fails", async () => {
+    await mockList(todos);
+    await twd.mockRequest("createTodo", {
+      method: "POST",
+      url: "/api/todos",
+      response: serverError("/api/todos"),
+      status: 500,
+    });
+    await twd.visit("/todos");
+
+    const input = await screenDom.findByRole("textbox", { name: "New todo" });
+    await userEvent.type(input, "Buy milk");
+    await userEvent.click(await screenDom.findByRole("button", { name: "Add" }));
+
+    twd.should(await screenDom.findByRole("alert"), "have.text", "The database is locked");
+    twd.should(input, "have.value", "Buy milk");
+  });
+
+  it("should delete a todo", async () => {
+    await mockList(todos);
+    await twd.mockRequest("deleteTodo", {
+      method: "DELETE",
+      url: "/api/todos/2",
+      response: { success: true },
+      status: 200,
+    });
+    await twd.visit("/todos");
+
+    const button = await screenDom.findByRole("button", { name: "Delete Book the meeting room" });
+    await mockList(todos.filter((todo) => todo.id !== 2));
+    await userEvent.click(button);
+
+    await twd.waitForRequest("deleteTodo");
+    await twd.waitFor(() => expect(screenDom.queryByText("Book the meeting room")).to.equal(null));
+    expect(await screenDom.findAllByRole("listitem")).to.have.length(2);
+  });
+
+  it("should offer to try again when the list does not load", async () => {
+    await twd.mockRequest("getTodos", {
+      method: "GET",
+      url: "/api/todos",
+      response: serverError("/api/todos"),
+      status: 500,
+    });
+    await twd.visit("/todos");
+
+    twd.should(await screenDom.findByRole("alert"), "contain.text", "Could not load the todos.");
+    await mockList(todos);
+    await userEvent.click(await screenDom.findByRole("button", { name: "Try again" }));
+
+    twd.should(await screenDom.findByText("Send the invoice"), "be.visible");
+    expect(screenDom.queryByRole("alert")).to.equal(null);
   });
 });
