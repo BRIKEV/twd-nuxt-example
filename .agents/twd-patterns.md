@@ -10,25 +10,29 @@
 - **Default branch**: main
 - **Entry point**: none — `twd()` is registered under `vite.plugins` in `nuxt.config.ts`
 - **Public folder**: public/
+- **Test lint**: npm run lint:twd
 - **Closing run**: full suite
 
 ### Runner Commands
 
-twd-cli drives its own headless browser and starts the dev server from `webServer` in `twd.config.json` (`npm run dev`) when `http://localhost:3000` is not already answering.
+twd-cli drives its own headless browser and starts the dev server from `webServer` in `twd.config.json` (`npm run dev:ci`) when `http://localhost:3000` is not already answering.
 
 ```bash
 # Run all tests
 npm run test:ci
 
 # Run specific tests by name (matches "suite > test", case-insensitive; repeatable)
-npx twd-cli run --test "should render the list"
-npx twd-cli run --test "should create" --test "should show the error"
+npx twd-cli run --test "should list the todos"
+npx twd-cli run --test "should create" --test "should delete"
 
 # Only the tests this branch added or changed
 npx twd-cli run --changed-since origin/main
 
 # Record a run to video (one clip per matched test, needs ffmpeg)
-npx twd-cli run --record --test "should render the list"
+npx twd-cli run --record --test "should create a todo"
+
+# Lint TWD tests, applying the safe fixes (no dev server needed)
+npx twd-lint --fix
 ```
 
 Every run writes `.twd/report/`: `run.json` (the result), `summary.md` and `index.html`. The folder is replaced on each run.
@@ -55,29 +59,43 @@ await twd.visit("/todos");
 
 ## Standard beforeEach / afterEach
 
+`resetClient` (`app/twd-tests/reset.ts`) clears the mock rules, `useFetch`/`useAsyncData` data and `useState`:
+
 ```typescript
-beforeEach(() => {
-  twd.clearRequestMockRules();
-  twd.clearComponentMocks();
-});
+import { resetClient } from "./reset";
+
+beforeEach(resetClient);
 
 afterEach(() => {
   twd.clearRequestMockRules();
 });
 ```
 
-The existing todos suite runs against the real SQLite backend (no request mocks) and
-resets it before each test instead:
+`useState` keeps its value between tests, so it needs the reset. `useFetch` data is dropped by Nuxt when the page is left, and `twd.visit()` always leaves it.
+
+Suites that use the real SQLite backend also reset the database:
 
 ```typescript
 beforeEach(async () => {
+  resetClient();
   await fetch("/api/__test/reset", { method: "POST" });
 });
 ```
 
+## Nuxt behaviour to know
+
+- Tests can import composables from `#imports`.
+- Mocks only see browser requests. `twd.visit()` navigates in the browser, so `useFetch` runs there. The first page load renders on the server with real data.
+- `$fetch` and `useFetch` repeat a GET once after a 500, so one failed load is two requests.
+- After a create or delete the page loads the list again: mock `GET /api/todos` with the new list before the click.
+
 ## API Service Types
 
-Server routes live in `server/api/` (Nitro); queries and schema in `server/utils/`.
+Server routes live in `server/api/` (Nitro); queries and schema in `server/utils/`. JSON mocks live in `app/twd-tests/mocks/`.
+
+## Contract Validation
+
+`twd.config.json` validates mocks under `/api` against `contracts/todos-3.0.json` in strict `error` mode. Error mocks need the whole Nitro error body: `error`, `url`, `statusCode`, `statusMessage` and `message`.
 
 ## CSS / Component Library
 
