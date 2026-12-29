@@ -64,6 +64,23 @@ describe("Todos Page (real SQLite backend)", () => {
     });
   });
 
+  describe("details flow", () => {
+    it("saves the status and the assignee in the database", async () => {
+      await twd.visit("/todos");
+      await userEvent.click(await screenDom.findByRole("button", { name: "Open Test it with TWD" }));
+      await userEvent.click(await screenDom.findByRole("radio", { name: "Done" }));
+      await userEvent.selectOptions(await screenDom.findByRole("combobox", { name: "Assignee" }), "Ana");
+      await userEvent.click(await screenDom.findByRole("button", { name: "Save changes" }));
+      await screenDom.findByText("Saved");
+
+      // A new visit loads the list from SQLite again.
+      await twd.visit("/todos?status=done");
+      await expectItemCount(2);
+      twd.should(await screenDom.findByText("Test it with TWD"), "be.visible");
+      twd.should(await screenDom.findByText("Ana"), "be.visible");
+    });
+  });
+
   describe("delete flow", () => {
     it("deletes a todo and the list updates", async () => {
       await twd.visit("/todos");
