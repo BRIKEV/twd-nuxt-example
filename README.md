@@ -226,7 +226,7 @@ npx twd-cli run --record --test "create a todo"
 
 This needs [ffmpeg](https://ffmpeg.org/) 8 or later. The clip is saved in `.twd/report/recordings/`, without the sidebar.
 
-In a pull request, add the `record` label. The recording workflow then records the tests the branch added and comments a link to the videos.
+In a pull request, add the `record` label. The recording workflow then records the tests the branch added and comments a link to the videos. See it in [#2](https://github.com/BRIKEV/twd-nuxt-example/pull/2), which adds tabs, a search and a details panel to the todos.
 
 The size and speed of the clips are under `record` in `twd.config.json`.
 
