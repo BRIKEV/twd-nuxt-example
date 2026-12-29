@@ -64,7 +64,7 @@ jobs:
           if [ "${CLIPS:-0}" = "0" ]; then
             gh pr comment "$PR_NUMBER" --body "Nothing to record: this branch added no TWD tests."
           else
-            gh pr comment "$PR_NUMBER" --body "Recording: ${CLIPS} clip(s), one per test this branch added — [download the artifact](${VIDEO_URL}) and unzip."
+            gh pr comment "$PR_NUMBER" --body "Recording: ${CLIPS} clip(s), one per test this branch added: [download the artifact](${VIDEO_URL}) and unzip."
           fi
 
       # Dropping the label makes a retry one click instead of remove-then-add.
