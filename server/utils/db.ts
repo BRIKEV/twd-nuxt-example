@@ -35,9 +35,16 @@ export function useDb(): Database.Database {
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       title      TEXT    NOT NULL,
       done       INTEGER NOT NULL DEFAULT 0,
+      assignee   TEXT,
       created_at TEXT    NOT NULL DEFAULT (datetime('now'))
     )
   `)
+
+  // Databases created before todos had an assignee.
+  const columns = db.pragma('table_info(todos)') as { name: string }[]
+  if (!columns.some((column) => column.name === 'assignee')) {
+    db.exec('ALTER TABLE todos ADD COLUMN assignee TEXT')
+  }
 
   // Seed a few rows the very first time so the UI isn't empty.
   const { count } = db.prepare('SELECT COUNT(*) AS count FROM todos').get() as { count: number }

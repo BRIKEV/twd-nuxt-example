@@ -44,7 +44,7 @@ describe("Todos page (mocked API)", () => {
   });
 
   it("should create a todo", async () => {
-    const created = { id: 4, title: "Buy milk", done: false, createdAt: "2026-03-13 10:00:00" };
+    const created = { id: 4, title: "Buy milk", done: false, assignee: null, createdAt: "2026-03-13 10:00:00" };
     await mockList(todos);
     await twd.mockRequest("createTodo", {
       method: "POST",

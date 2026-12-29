@@ -6,6 +6,7 @@ export interface Todo {
   id: number
   title: string
   done: boolean
+  assignee: string | null
   createdAt: string
 }
 
@@ -15,6 +16,7 @@ interface TodoRow {
   id: number
   title: string
   done: number
+  assignee: string | null
   created_at: string
 }
 
@@ -23,6 +25,7 @@ function toTodo(row: TodoRow): Todo {
     id: row.id,
     title: row.title,
     done: Boolean(row.done),
+    assignee: row.assignee,
     createdAt: row.created_at,
   }
 }
@@ -42,6 +45,13 @@ export function getTodo(id: number): Todo | null {
 export function createTodo(title: string): Todo {
   const info = useDb().prepare('INSERT INTO todos (title) VALUES (?)').run(title)
   return getTodo(Number(info.lastInsertRowid))!
+}
+
+export function updateTodo(id: number, changes: Pick<Todo, 'title' | 'done' | 'assignee'>): Todo | null {
+  useDb()
+    .prepare('UPDATE todos SET title = ?, done = ?, assignee = ? WHERE id = ?')
+    .run(changes.title, changes.done ? 1 : 0, changes.assignee, id)
+  return getTodo(id)
 }
 
 export function deleteTodo(id: number): boolean {
