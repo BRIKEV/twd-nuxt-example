@@ -2,7 +2,7 @@
 
 A small todo app built with [Nuxt 4](https://nuxt.com/), with server routes and SQLite, and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
 
-![TWD sidebar next to a Nuxt todo app: one test types "Buy milk" and adds it to the list, and then the whole suite runs and passes](docs/twd-sidebar.gif)
+![TWD sidebar next to a Nuxt todo app: one test marks a todo as done and assigns it in the details panel, and then all 16 tests run and pass](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. Most of them mock the API, and one suite uses the real server routes and database.
 
@@ -230,6 +230,10 @@ In a pull request, add the `record` label. The recording workflow then records t
 
 The size and speed of the clips are under `record` in `twd.config.json`.
 
+This is the clip of the test that edits a todo:
+
+![Clip of a TWD test in a Nuxt app: it opens a todo, sets it to Done, picks Priya, saves, and the tab counts change](docs/todo-details.gif)
+
 More: [recording](https://twd.dev/recording).
 
 ## 8. All of it in CI
@@ -246,12 +250,14 @@ contracts/               # OpenAPI spec the mocks are checked against
 app/
 ├── app.vue              # Header, and the script that loads TWD in development
 ├── pages/               # Home and Todos
+├── components/          # The details panel of a todo
 ├── assets/css/          # Tailwind CSS v4 theme
 └── twd-tests/           # TWD tests, their mocks and the reset
 server/
-├── api/todos/           # GET, POST and DELETE
+├── api/todos/           # GET, POST, PATCH and DELETE
 ├── api/__test/          # Database reset, only in development
 └── utils/               # SQLite connection and queries
+shared/utils/            # The team, used by the form and by the API
 twd.config.json          # twd-cli: dev server, contracts, coverage and recording
 ```
 
