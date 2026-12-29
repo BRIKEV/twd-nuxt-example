@@ -136,6 +136,71 @@
             }
           }
         }
+      },
+      "patch": {
+        "operationId": "updateTodo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TodoUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id, title, status or assignee is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No todo has that id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -147,6 +212,7 @@
           "id",
           "title",
           "done",
+          "assignee",
           "createdAt"
         ],
         "properties": {
@@ -159,6 +225,11 @@
           },
           "done": {
             "type": "boolean"
+          },
+          "assignee": {
+            "type": "string",
+            "nullable": true,
+            "description": "null when nobody has it"
           },
           "createdAt": {
             "type": "string",
@@ -176,6 +247,28 @@
           "title": {
             "type": "string",
             "minLength": 1
+          }
+        }
+      },
+      "TodoUpdate": {
+        "type": "object",
+        "required": [
+          "title",
+          "done",
+          "assignee"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "assignee": {
+            "type": "string",
+            "nullable": true,
+            "description": "null when nobody has it"
           }
         }
       },
